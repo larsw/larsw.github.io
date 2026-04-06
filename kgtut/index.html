@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Knowledge Graphs with RDF and Open Standards</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='18' cy='18' r='8' fill='%23c25a3d'/%3E%3Ccircle cx='46' cy='18' r='8' fill='%232a668d'/%3E%3Ccircle cx='32' cy='44' r='8' fill='%232f8e8a'/%3E%3Cpath d='M23 22l18 0M21 24l9 14M43 24l-9 14' stroke='%2319161b' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-glow page-glow-a" aria-hidden="true"></div>
+    <div class="page-glow page-glow-b" aria-hidden="true"></div>
+    <div class="page-grid" aria-hidden="true"></div>
+
+    <header class="hero reveal">
+      <div class="hero-copy">
+        <p class="eyebrow">Interactive tutorial</p>
+        <h1>Knowledge graphs with RDF and open standards</h1>
+        <p class="lede">
+          A guided, touchable introduction to <strong>RDF graphs</strong>,
+          <strong>Turtle</strong>, <strong>SPARQL</strong>,
+          <strong>SHACL</strong>, <strong>RDF-star</strong>, and the modeling
+          ladder from <strong>RDFS</strong> to <strong>OWL 2</strong>.
+        </p>
+      </div>
+
+      <div class="hero-deck">
+        <article class="hero-card stat-card">
+          <span class="stat-value">11</span>
+          <span class="stat-label">major sections in the walkthrough</span>
+        </article>
+        <article class="hero-card stat-card">
+          <span class="stat-value">3</span>
+          <span class="stat-label">interactive sandboxes for data, query, and validation</span>
+        </article>
+        <article class="hero-card stat-card">
+          <span class="stat-value">RDF*</span>
+          <span class="stat-label">statement-level metadata with RDF-star syntax</span>
+        </article>
+        <article class="hero-card example-card">
+          <p class="example-label">Anchor example</p>
+          <pre>:ada a schema:Person ;
+  schema:knows :grace .
+
+<<:ada schema:knows :grace>>
+  prov:wasDerivedFrom :interview .</pre>
+        </article>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel reveal" id="foundations">
+        <div class="section-heading">
+          <h2>Foundations</h2>
+          <p>
+            In <strong>RDF</strong>, the basic unit is a statement:
+            <strong>subject, predicate, object</strong>. Put enough statements
+            together and you get a graph that different systems can
+            <strong>merge</strong>, <strong>query</strong>,
+            <strong>validate</strong>, and <strong>enrich</strong>. The key
+            shift is to treat data as a <strong>graph</strong>, not a table.
+            <sup class="ref-inline"><a href="#ref-rdf12-concepts">[1]</a></sup>
+          </p>
+        </div>
+
+        <div class="baseline-layout">
+          <div class="baseline-main">
+            <section class="content-subsection">
+              <div class="subsection-heading">
+                <p class="subsection-kicker">Graph Primitives</p>
+                <h3>Nodes, edges, IRIs, literals, and vocabularies</h3>
+                <p>
+                  A knowledge graph combines <strong>identifiers</strong>,
+                  <strong>labels</strong>, <strong>datatypes</strong>, and
+                  <strong>relationships</strong> into one graph-shaped model.
+                  RDF gives the common grammar so datasets can meet without
+                  bespoke adapters.
+                </p>
+              </div>
+              <div class="register-grid" id="foundationGrid"></div>
+            </section>
+
+            <section class="content-subsection">
+              <div class="subsection-heading">
+                <p class="subsection-kicker">Triple Anatomy</p>
+                <h3>One statement, three roles, many serializations</h3>
+                <p>
+                  The same statement can be seen as a <strong>graph edge</strong>,
+                  a <strong>Turtle line</strong>, a row in a quad store, or a
+                  pattern inside a <strong>SPARQL query</strong>.
+                </p>
+              </div>
+
+              <div class="baseline-explainer">
+                <article class="formula-card address-card">
+                  <p class="formula-label">RDF Rule</p>
+                  <div class="address-formula">
+                    <code>subject + predicate + object = triple</code>
+                  </div>
+                  <p class="formula-foot">
+                    Subjects and predicates are usually IRIs. Objects can be
+                    IRIs, literals, blank nodes, or embedded triples when
+                    using RDF-star.
+                  </p>
+                </article>
+
+                <article class="detail-card baseline-note">
+                  <p class="detail-kicker">Why This Matters</p>
+                  <ul class="compact-list">
+                    <li>Identifiers stay stable across systems</li>
+                    <li>Different vocabularies can coexist in one graph</li>
+                    <li>Queries work on patterns instead of fixed columns</li>
+                    <li>Inference and validation layer on top of the same graph</li>
+                  </ul>
+                </article>
+              </div>
+
+              <div class="flag-grid" id="graphRoleGrid"></div>
+            </section>
+          </div>
+
+          <aside class="detail-card source-card">
+            <p class="detail-kicker">Tutorial Scope</p>
+            <h3>The standards ladder in one page</h3>
+            <p class="detail-summary">
+              This walkthrough starts with <strong>RDF data modeling</strong>,
+              then moves into <strong>serialization</strong>,
+              <strong>querying</strong>, <strong>statement metadata</strong>,
+              <strong>constraints</strong>, and <strong>semantics</strong>.
+            </p>
+            <dl class="detail-list">
+              <div>
+                <dt>Data model</dt>
+                <dd>RDF, RDF-star, IRIs, literals, blank nodes, named graphs.</dd>
+              </div>
+              <div>
+                <dt>Syntax and query</dt>
+                <dd>Turtle, Turtle 1.2 direction, prefixes, SPARQL graph patterns.</dd>
+              </div>
+              <div>
+                <dt>Semantics and quality</dt>
+                <dd>RDFS, OWL 2, and SHACL for inference, meaning, and validation.</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </section>
+
+      <section class="panel reveal" id="prefixes">
+        <div class="section-heading">
+          <h2>Prefixes and Namespaces</h2>
+          <p>
+            RDF documents usually use <strong>prefixes</strong> to shorten long
+            namespace IRIs into readable compact names such as
+            <code>schema:Person</code> or <code>skos:Concept</code>. Prefixes do
+            not change meaning; they are a writing convenience that expands back
+            to full IRIs. The quickest way to check common prefixes in practice
+            is <a href="https://prefix.cc/" target="_blank" rel="noreferrer">prefix.cc</a>.
+            <sup class="ref-inline"><a href="#ref-turtle">[2]</a></sup>
+            <sup class="ref-inline"><a href="#ref-prefixcc">[3]</a></sup>
+          </p>
+        </div>
+
+        <div class="toggle-layout">
+          <div class="toggle-card">
+            <div class="syntax-sample">
+              <pre>@prefix schema: &lt;https://schema.org/&gt; .
+@prefix skos: &lt;http://www.w3.org/2004/02/skos/core#&gt; .
+@prefix prov: &lt;http://www.w3.org/ns/prov#&gt; .
+
+schema:Person
+skos:Concept
+prov:wasDerivedFrom</pre>
+            </div>
+          </div>
+
+          <div class="toggle-note">
+            <p class="note-kicker">Reading guide</p>
+            <div class="reading-result">
+              <ul>
+                <li><strong>Prefix label</strong> is the short left-hand alias such as <code>schema:</code>.</li>
+                <li><strong>Namespace IRI</strong> is the full base IRI that the alias expands to.</li>
+                <li><strong>Compact IRIs</strong> keep examples readable while preserving globally resolvable identifiers.</li>
+                <li>Different datasets can use different prefix labels, but the <strong>expanded IRI</strong> is what matters semantically.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel reveal" id="standards">
+        <div class="section-heading">
+          <h2>Standards Map</h2>
+          <p>
+            Each standard answers a different question: how to
+            <strong>identify things</strong>, how to
+            <strong>write graphs down</strong>, how to
+            <strong>query them</strong>, how to <strong>constrain them</strong>,
+            and how to <strong>derive new facts</strong>. The stack is easiest
+            to understand when read as a set of <strong>cooperating layers</strong>.
+            <sup class="ref-inline"><a href="#ref-rdf12-concepts">[1]</a></sup>
+            <sup class="ref-inline"><a href="#ref-sparql">[4]</a></sup>
+            <sup class="ref-inline"><a href="#ref-shacl">[5]</a></sup>
+          </p>
+        </div>
+
+        <div class="atlas-layout">
+          <div class="atlas-stage">
+            <section class="atlas-subsection">
+              <div class="subsection-heading">
+                <p class="subsection-kicker">Layers</p>
+                <h3>Pick a standard to inspect</h3>
+                <p>
+                  The buttons below are not a maturity ranking. They are a
+                  division of labor inside one graph ecosystem.
+                </p>
+              </div>
+              <div class="atlas-range-grid" id="standardsLegend"></div>
+            </section>
+          </div>
+
+          <aside class="detail-card atlas-detail-card" id="standardDetail">
+            <p class="detail-kicker">Selected standard</p>
+            <h3>RDF</h3>
+            <p class="detail-summary"></p>
+            <dl class="detail-list">
+              <div>
+                <dt>Main job</dt>
+                <dd></dd>
+              </div>
+              <div>
+                <dt>Pairs well with</dt>
+                <dd></dd>
+              </div>
+              <div>
+                <dt>Watch for</dt>
+                <dd></dd>
+              </div>
+            </dl>
+            <div class="detail-examples" id="standardExamples"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="panel reveal" id="vocabularies">
+        <div class="section-heading">
+          <h2>Vocabularies and Ontologies</h2>
+          <p>
+            Most RDF projects do not invent every term from scratch. They reuse
+            established <strong>vocabularies</strong> and
+            <strong>ontologies</strong> so data can interoperate across tools,
+            domains, and publishers. Well-known vocabularies give graph data a
+            <strong>shared language</strong>.
+            <sup class="ref-inline"><a href="#ref-skos">[9]</a></sup>
+            <sup class="ref-inline"><a href="#ref-prov-o">[10]</a></sup>
+            <sup class="ref-inline"><a href="#ref-dcat">[11]</a></sup>
+          </p>
+        </div>
+
+        <div class="vocabulary-grid" id="vocabularyGrid"></div>
+      </section>
+
+      <section class="panel reveal" id="composer">
+        <div class="section-heading">
+          <h2>Triple Composer</h2>
+          <p>
+            Use the controls to compose a base triple and optionally wrap it as
+            <strong>RDF-star</strong> so you can attach
+            <strong>provenance</strong>, <strong>confidence</strong>, or
+            <strong>timestamps</strong> to the statement itself. Build
+            <strong>statements first</strong>, then decide how much meaning or
+            annotation to add.
+            <sup class="ref-inline"><a href="#ref-rdf12-concepts">[1]</a></sup>
+            <sup class="ref-inline"><a href="#ref-rdf12-turtle">[6]</a></sup>
+          </p>
+        </div>
+
+        <div class="decoder-layout">
+          <div class="decoder-controls">
+            <label class="field">
+              <span>Subject</span>
+              <select id="subjectSelect"></select>
+            </label>
+            <label class="field">
+              <span>Predicate</span>
+              <select id="predicateSelect"></select>
+            </label>
+            <label class="field">
+              <span>Object</span>
+              <select id="objectSelect"></select>
+            </label>
+            <div class="toggle-group">
+              <span class="toggle-label">Statement mode</span>
+              <div class="segmented" id="statementModeToggle">
+                <button class="is-active" data-value="triple">Plain triple</button>
+                <button data-value="star">RDF-star</button>
+              </div>
+            </div>
+            <div class="preset-row">
+              <button class="preset-button" data-preset="people">People graph</button>
+              <button class="preset-button" data-preset="catalog">Catalog graph</button>
+              <button class="preset-button" data-preset="provenance">Provenance graph</button>
+            </div>
+          </div>
+
+          <div class="decoder-output">
+            <article class="result-card" id="composerSummary"></article>
+            <article class="result-card" id="composerBreakdown"></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel reveal" id="syntax">
+        <div class="section-heading">
+          <h2>Turtle and RDF 1.2 Direction</h2>
+          <p>
+            <strong>Turtle</strong> is the authoring-friendly face of RDF. The
+            updated <strong>RDF 1.2</strong> family extends that ecosystem to
+            include <strong>RDF-star</strong> forms and related syntax updates
+            without changing the core graph idea. Readable syntax matters
+            because <strong>people maintain graphs too</strong>.
+            <sup class="ref-inline"><a href="#ref-turtle">[2]</a></sup>
+            <sup class="ref-inline"><a href="#ref-rdf12-turtle">[6]</a></sup>
+          </p>
+        </div>
+
+        <div class="toggle-layout">
+          <div class="toggle-card">
+            <div class="toggle-group">
+              <span class="toggle-label">Example set</span>
+              <div class="segmented" id="syntaxExampleToggle">
+                <button class="is-active" data-value="turtle">Turtle</button>
+                <button data-value="star">RDF-star</button>
+                <button data-value="collections">Shapes and lists</button>
+              </div>
+            </div>
+            <div class="syntax-sample" id="syntaxSample"></div>
+          </div>
+
+          <div class="toggle-note">
+            <p class="note-kicker">Reading guide</p>
+            <div class="reading-result" id="syntaxReading"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel reveal" id="jsonld">
+        <div class="section-heading">
+          <h2>JSON-LD</h2>
+          <p>
+            <strong>JSON-LD</strong> is a serialization of RDF that maps graph
+            concepts into <strong>JSON objects</strong>, <strong>arrays</strong>,
+            <strong>contexts</strong>, and <strong>graph containers</strong>.
+            It works well when the surrounding application stack already speaks
+            JSON. It lets <strong>RDF travel in JSON-shaped systems</strong>
+            without ceasing to be RDF.
+            <sup class="ref-inline"><a href="#ref-jsonld">[7]</a></sup>
+          </p>
+        </div>
+
+        <div class="toggle-layout">
+          <div class="toggle-card">
+            <div class="toggle-group">
+              <span class="toggle-label">Graph scope</span>
+              <div class="segmented" id="jsonldModeToggle">
+                <button class="is-active" data-value="default">Default graph</button>
+                <button data-value="named">Named graphs</button>
+              </div>
+            </div>
+            <div class="syntax-sample" id="jsonldSample"></div>
+          </div>
+
+          <div class="toggle-note">
+            <p class="note-kicker">Reading guide</p>
+            <div class="reading-result" id="jsonldReading"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel reveal" id="query">
+        <div class="section-heading">
+          <h2>SPARQL</h2>
+          <p>
+            <strong>SPARQL</strong> asks for graph shapes: who knows whom, what
+            type a thing has, which labels are available, or what statements
+            carry a certain provenance. You query the graph by
+            <strong>matching patterns</strong>, not fixed joins.
+            <sup class="ref-inline"><a href="#ref-sparql">[4]</a></sup>
+          </p>
+        </div>
+
+        <div class="matrix-layout">
+          <div class="matrix-grid-wrap">
+            <div class="subsection-heading">
+              <p class="subsection-kicker">Query presets</p>
+              <h3>Choose a graph pattern</h3>
+              <p>
+                Each preset renders the query and shows the bindings it would
+                return against the small demo dataset in this page.
+              </p>
+            </div>
+            <div class="query-grid" id="queryGrid"></div>
+          </div>
+
+          <aside class="detail-card matrix-detail query-detail" id="queryDetail">
+            <p class="detail-kicker">Selected query</p>
+            <h3></h3>
+            <p class="detail-summary"></p>
+            <div class="query-code" id="queryCode"></div>
+            <div class="query-results" id="queryResults"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="panel reveal" id="semantics">
+        <div class="section-heading">
+          <h2>Semantics</h2>
+          <p>
+            Once <strong>classes</strong>, <strong>domains</strong>,
+            <strong>ranges</strong>, <strong>subclass trees</strong>, and
+            richer axioms enter the graph, systems can
+            <strong>derive new statements</strong>. The trick is to keep the
+            modeling level appropriate to the job. <strong>RDFS</strong> and
+            <strong>OWL 2</strong> add meaning beyond raw links.
+            <sup class="ref-inline"><a href="#ref-rdfs">[8]</a></sup>
+            <sup class="ref-inline"><a href="#ref-owl2-primer">[14]</a></sup>
+          </p>
+        </div>
+
+        <div class="alu-layout">
+          <div class="alu-main">
+            <div class="subsection-heading">
+              <p class="subsection-kicker">Modeling ladder</p>
+              <h3>Move from lightweight semantics to heavier logic only when needed</h3>
+              <p>
+                Start with simple vocabularies and subclass hierarchies. Add
+                OWL 2 constructs when identity, restrictions, or equivalence
+                really matter.
+              </p>
+            </div>
+            <div class="operator-strip" id="semanticsStrip"></div>
+          </div>
+          <div class="formula-card">
+            <p class="formula-label">Entailment preview</p>
+            <div class="formula-stack" id="semanticsPreview"></div>
+            <div class="formula-foot">
+              These examples are illustrative rather than a full reasoner.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel reveal" id="validation">
+        <div class="section-heading">
+          <h2>SHACL</h2>
+          <p>
+            <strong>SHACL</strong> is not the same as <strong>OWL</strong>.
+            OWL talks about <strong>meaning</strong> and
+            <strong>inference</strong>; SHACL talks about
+            <strong>shape requirements</strong>, <strong>cardinality</strong>,
+            <strong>node kinds</strong>, and quality rules for a target graph.
+            Validation asks whether graph data is acceptable for a
+            <strong>profile</strong>.
+            <sup class="ref-inline"><a href="#ref-shacl">[5]</a></sup>
+          </p>
+        </div>
+
+        <div class="decoder-layout">
+          <div class="decoder-controls">
+            <label class="field">
+              <span>Example node</span>
+              <select id="shapeNodeSelect"></select>
+            </label>
+            <div class="toggle-group">
+              <span class="toggle-label">Shape profile</span>
+              <div class="segmented" id="shapeProfileToggle">
+                <button class="is-active" data-value="person">PersonShape</button>
+                <button data-value="dataset">DatasetShape</button>
+              </div>
+            </div>
+            <div class="preset-row">
+              <button class="preset-button" data-shape-preset="good">Conformant sample</button>
+              <button class="preset-button" data-shape-preset="broken">Broken sample</button>
+            </div>
+          </div>
+
+          <div class="decoder-output">
+            <article class="result-card" id="shapeSummary"></article>
+            <article class="result-card" id="shapeBreakdown"></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel reveal" id="references">
+        <div class="section-heading">
+          <h2>References</h2>
+          <p>
+            Numbered references used throughout the tutorial are collected here
+            for easier follow-up reading.
+          </p>
+        </div>
+
+        <ol class="reference-list">
+          <li id="ref-rdf12-concepts"><span class="ref-number">[1]</span> <a href="https://www.w3.org/TR/rdf12-concepts/" target="_blank" rel="noreferrer">RDF 1.2 Concepts and Abstract Syntax</a></li>
+          <li id="ref-turtle"><span class="ref-number">[2]</span> <a href="https://www.w3.org/TR/turtle/" target="_blank" rel="noreferrer">RDF 1.1 Turtle</a></li>
+          <li id="ref-prefixcc"><span class="ref-number">[3]</span> <a href="https://prefix.cc/" target="_blank" rel="noreferrer">prefix.cc</a></li>
+          <li id="ref-sparql"><span class="ref-number">[4]</span> <a href="https://www.w3.org/TR/sparql11-query/" target="_blank" rel="noreferrer">SPARQL 1.1 Query Language</a></li>
+          <li id="ref-shacl"><span class="ref-number">[5]</span> <a href="https://www.w3.org/TR/shacl/" target="_blank" rel="noreferrer">Shapes Constraint Language (SHACL)</a></li>
+          <li id="ref-rdf12-turtle"><span class="ref-number">[6]</span> <a href="https://www.w3.org/TR/rdf12-turtle/" target="_blank" rel="noreferrer">RDF 1.2 Turtle</a></li>
+          <li id="ref-jsonld"><span class="ref-number">[7]</span> <a href="https://www.w3.org/TR/json-ld11/" target="_blank" rel="noreferrer">JSON-LD 1.1</a></li>
+          <li id="ref-rdfs"><span class="ref-number">[8]</span> <a href="https://www.w3.org/TR/rdf12-schema/" target="_blank" rel="noreferrer">RDF 1.2 Schema</a></li>
+          <li id="ref-skos"><span class="ref-number">[9]</span> <a href="https://www.w3.org/TR/skos-reference/" target="_blank" rel="noreferrer">SKOS Simple Knowledge Organization System Reference</a></li>
+          <li id="ref-prov-o"><span class="ref-number">[10]</span> <a href="https://www.w3.org/TR/prov-o/" target="_blank" rel="noreferrer">PROV-O: The PROV Ontology</a></li>
+          <li id="ref-dcat"><span class="ref-number">[11]</span> <a href="https://www.w3.org/TR/vocab-dcat-3/" target="_blank" rel="noreferrer">Data Catalog Vocabulary (DCAT) Version 3</a></li>
+          <li id="ref-dcterms"><span class="ref-number">[12]</span> <a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/" target="_blank" rel="noreferrer">DCMI Metadata Terms</a></li>
+          <li id="ref-schemaorg"><span class="ref-number">[13]</span> <a href="https://schema.org/" target="_blank" rel="noreferrer">schema.org</a></li>
+          <li id="ref-owl2-primer"><span class="ref-number">[14]</span> <a href="https://www.w3.org/TR/owl2-primer/" target="_blank" rel="noreferrer">OWL 2 Web Ontology Language Primer</a></li>
+          <li id="ref-foaf"><span class="ref-number">[15]</span> <a href="http://xmlns.com/foaf/spec/" target="_blank" rel="noreferrer">FOAF Vocabulary Specification</a></li>
+          <li id="ref-qudt"><span class="ref-number">[16]</span> <a href="https://qudt.org/" target="_blank" rel="noreferrer">QUDT</a></li>
+          <li id="ref-sosa-ssn"><span class="ref-number">[17]</span> <a href="https://www.w3.org/TR/vocab-ssn/" target="_blank" rel="noreferrer">Semantic Sensor Network Ontology</a></li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="footer reveal">
+      <p>
+        This page is a tutorial prototype, not a normative specification. It is
+        designed to make the stack legible: RDF, RDF-star, Turtle, SPARQL,
+        RDFS, OWL 2, and SHACL.
+      </p>
+      <p>
+        Visual language adapted from the local inspiration prototype in
+        <code>inspiration/</code>, with new content and interactions for
+        knowledge graphs.
+      </p>
+    </footer>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
