@@ -19,6 +19,16 @@ const foundations = [
     copy:
       "Missing data does not mean false. RDF systems generally assume the graph may be <strong>incomplete</strong> unless a separate <strong>constraint layer</strong> says otherwise.",
   },
+  {
+    title: "Typed literals",
+    copy:
+      "Literals can carry <strong>datatype IRIs</strong> such as <code>xsd:date</code>, <code>xsd:integer</code>, or <code>xsd:boolean</code> so machines know how to compare and interpret values.",
+  },
+  {
+    title: "Language tags",
+    copy:
+      "String literals can also carry <strong>language tags</strong> such as <code>@en</code> or <code>@nb</code>, which is essential for multilingual labels, titles, and descriptions.",
+  },
 ];
 
 const graphRoles = [
@@ -27,7 +37,70 @@ const graphRoles = [
   ["Object", "The <strong>value or linked thing</strong>: IRI, literal, blank node, or RDF-star embedded triple."],
   ["Named graph", "An optional container for <strong>provenance</strong>, <strong>source</strong>, or dataset partitioning."],
   ["Literal", "A value such as a <strong>string</strong>, <strong>language-tagged label</strong>, <strong>date</strong>, <strong>number</strong>, or <strong>boolean</strong>."],
-  ["Blank node", "A local existential node when identity is <strong>not globally named</strong>."],
+  ["Blank node", "A <strong>node without a global IRI</strong>, useful when something must exist in the graph but does not need a reusable public identifier. Blank nodes are common for <strong>structured values</strong>, intermediate resources, and compact authoring patterns."],
+];
+
+const organizationScale = [
+  {
+    title: "Controlled taxonomy",
+    meta: "Curated term hierarchy",
+    color: "var(--std-turtle)",
+    copy:
+      "Best when the main need is to organize concepts into stable broader/narrower structures, preferred labels, and curated subject schemes.",
+    example:
+      "Typical example: a subject tree for agriculture, health, or public-sector themes.",
+  },
+  {
+    title: "Vocabulary",
+    meta: "Shared classes and properties",
+    color: "var(--std-star)",
+    copy:
+      "Best when multiple datasets need the same property names and class names so they can exchange graph data consistently.",
+    example:
+      "Typical example: a dataset vocabulary with terms like title, publisher, distribution, and theme.",
+  },
+  {
+    title: "Ontology",
+    meta: "Formal semantics",
+    color: "var(--std-owl)",
+    copy:
+      "Best when the graph must support stronger machine reasoning about equivalence, restrictions, property characteristics, or identity conditions.",
+    example:
+      "Typical example: a domain model that defines inverse properties, class restrictions, or logical equivalence.",
+  },
+];
+
+const organizationCards = [
+  {
+    title: "Controlled taxonomy",
+    copy:
+      "A controlled taxonomy emphasizes <strong>curation</strong>, <strong>term governance</strong>, and <strong>hierarchical navigation</strong>.",
+    bullets: [
+      "Primary focus: preferred terms and broader/narrower concept structure",
+      "Typical standard support: SKOS",
+      "Useful for browsing, faceting, tagging, and search expansion",
+    ],
+  },
+  {
+    title: "Vocabulary",
+    copy:
+      "A vocabulary emphasizes <strong>shared names</strong> for classes and properties so data publishers can describe things in compatible ways.",
+    bullets: [
+      "Primary focus: interoperable predicates and classes",
+      "Typical examples: schema.org, DCAT, Dublin Core Terms, PROV-O",
+      "Useful for exchange formats, APIs, catalogs, and linked data publication",
+    ],
+  },
+  {
+    title: "Ontology",
+    copy:
+      "An ontology emphasizes <strong>formal meaning</strong> so software can derive consequences from the model, not just read the labels.",
+    bullets: [
+      "Primary focus: axioms, restrictions, equivalence, and entailment",
+      "Typical standard support: RDFS and OWL 2",
+      "Useful when logical consistency and richer inference matter",
+    ],
+  },
 ];
 
 const vocabularies = [
@@ -214,14 +287,35 @@ const syntaxExamples = {
     title: "Compact Turtle authoring",
     code: `@prefix : <https://example.org/> .
 @prefix schema: <https://schema.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 :ada a schema:Person ;
   schema:name "Ada Lovelace"@en ;
+  schema:birthDate "1815-12-10"^^xsd:date ;
   schema:knows :grace .`,
     notes: [
       "Prefixes shorten IRIs so the graph stays readable.",
       "The semicolon reuses the same subject for another predicate.",
+      "Language tags such as `@en` tell you which human language a string is written in.",
+      "Datatype IRIs such as `^^xsd:date` tell processors how to interpret a literal value.",
       "The period ends the statement block.",
+    ],
+  },
+  literals: {
+    title: "Datatypes and language tags",
+    code: `@prefix : <https://example.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:dataset1 :title "Knowledge graphs"@en ;
+  :title "Kunnskapsgrafer"@nb ;
+  :issued "2026-04-06"^^xsd:date ;
+  :score "0.98"^^xsd:decimal ;
+  :published true .`,
+    notes: [
+      "A language-tagged string such as `\"Knowledge graphs\"@en` is for human-language text.",
+      "A typed literal such as `\"2026-04-06\"^^xsd:date` is for machine-interpretable values.",
+      "Booleans and numerics can often be written in abbreviated Turtle forms such as `true` or `0.98`.",
+      "Choosing the right literal form matters for search, sorting, filtering, and validation.",
     ],
   },
   star: {
@@ -510,6 +604,8 @@ const shapeNodes = {
 const foundationGrid = document.querySelector("#foundationGrid");
 const graphRoleGrid = document.querySelector("#graphRoleGrid");
 const vocabularyGrid = document.querySelector("#vocabularyGrid");
+const organizationScaleEl = document.querySelector("#organizationScale");
+const organizationCardsEl = document.querySelector("#organizationCards");
 const standardsLegend = document.querySelector("#standardsLegend");
 const standardDetail = document.querySelector("#standardDetail");
 const standardExamples = document.querySelector("#standardExamples");
@@ -520,6 +616,10 @@ const composerSummary = document.querySelector("#composerSummary");
 const composerBreakdown = document.querySelector("#composerBreakdown");
 const syntaxSample = document.querySelector("#syntaxSample");
 const syntaxReading = document.querySelector("#syntaxReading");
+const turtleInput = document.querySelector("#turtleInput");
+const turtleHighlight = document.querySelector("#turtleHighlight");
+const graphView = document.querySelector("#graphView");
+const graphSummary = document.querySelector("#graphSummary");
 const jsonldSample = document.querySelector("#jsonldSample");
 const jsonldReading = document.querySelector("#jsonldReading");
 const queryGrid = document.querySelector("#queryGrid");
@@ -541,6 +641,308 @@ let activeQuery = "people";
 let activeSemantics = "vocab";
 let activeShapeProfile = "person";
 let activeShapeNode = "good";
+
+function escapeHtml(value) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function highlightTurtle(source) {
+  return source
+    .split("\n")
+    .map((line) => {
+      const commentIndex = line.indexOf("#");
+      const codePart = commentIndex >= 0 ? line.slice(0, commentIndex) : line;
+      const commentPart = commentIndex >= 0 ? line.slice(commentIndex) : "";
+
+      let html = escapeHtml(codePart);
+      html = html.replace(/(@prefix|@base)\b/g, '<span class="token-prefix">$1</span>');
+      html = html.replace(/\^\^([A-Za-z][\w-]*:[\w-]+|&lt;[^&]+&gt;)/g, '^^<span class="token-datatype">$1</span>');
+      html = html.replace(/"([^"\\]|\\.)*"@[A-Za-z-]+/g, (match) => {
+        const splitAt = match.lastIndexOf("@");
+        return `<span class="token-string">${match.slice(0, splitAt)}</span><span class="token-lang">${match.slice(splitAt)}</span>`;
+      });
+      html = html.replace(/"([^"\\]|\\.)*"/g, '<span class="token-string">$&</span>');
+      html = html.replace(/&lt;[^&]+&gt;/g, '<span class="token-iri">$&</span>');
+      html = html.replace(/\b[a-z][\w-]*:[\w-]+\b/g, '<span class="token-pname">$&</span>');
+      html = html.replace(/\b_:[A-Za-z][\w-]*\b/g, '<span class="token-bnode">$&</span>');
+      html = html.replace(/\ba\b/g, '<span class="token-keyword">a</span>');
+      html = html.replace(/([.;,])/g, '<span class="token-punct">$1</span>');
+
+      if (commentPart) {
+        html += `<span class="token-comment">${escapeHtml(commentPart)}</span>`;
+      }
+
+      return html;
+    })
+    .join("\n");
+}
+
+function splitOutsideQuotes(value, delimiter) {
+  const parts = [];
+  let current = "";
+  let inString = false;
+
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value[index];
+    const previous = value[index - 1];
+    if (char === '"' && previous !== "\\") {
+      inString = !inString;
+    }
+    if (char === delimiter && !inString) {
+      parts.push(current);
+      current = "";
+      continue;
+    }
+    current += char;
+  }
+
+  if (current) {
+    parts.push(current);
+  }
+
+  return parts;
+}
+
+function tokenizeStatement(value) {
+  const tokens = [];
+  let current = "";
+  let inString = false;
+
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value[index];
+    const previous = value[index - 1];
+    if (char === '"' && previous !== "\\") {
+      inString = !inString;
+      current += char;
+      continue;
+    }
+    if (!inString && /\s/.test(char)) {
+      if (current) {
+        tokens.push(current);
+        current = "";
+      }
+      continue;
+    }
+    current += char;
+  }
+
+  if (current) {
+    tokens.push(current);
+  }
+
+  return tokens;
+}
+
+function parseObjectToken(token) {
+  const literalMatch = token.match(/^"((?:[^"\\]|\\.)*)"(@[A-Za-z-]+|\^\^[^\s]+)?$/);
+  if (literalMatch) {
+    return {
+      id: `lit:${token}`,
+      label: `"${literalMatch[1]}"${literalMatch[2] || ""}`,
+      kind: "literal",
+      datatype: literalMatch[2]?.startsWith("^^") ? literalMatch[2].slice(2) : "",
+      language: literalMatch[2]?.startsWith("@") ? literalMatch[2].slice(1) : "",
+    };
+  }
+
+  if (/^(true|false|-?\d+(?:\.\d+)?)$/.test(token)) {
+    return {
+      id: `lit:${token}`,
+      label: token,
+      kind: "literal",
+      datatype: /true|false/.test(token) ? "xsd:boolean" : "xsd:decimal",
+      language: "",
+    };
+  }
+
+  if (token.startsWith("_:")) {
+    return { id: token, label: token, kind: "blank" };
+  }
+
+  return { id: token, label: token, kind: "iri" };
+}
+
+function parseTurtle(source) {
+  const prefixes = {};
+  const triples = [];
+  const lines = source
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .split("\n")
+    .map((line) => line.replace(/#.*/, "").trim())
+    .filter(Boolean);
+
+  let buffer = "";
+  lines.forEach((line) => {
+    if (line.startsWith("@prefix")) {
+      const match = line.match(/^@prefix\s+([A-Za-z][\w-]*):\s+<([^>]+)>\s*\.$/);
+      if (match) {
+        prefixes[match[1]] = match[2];
+      }
+      return;
+    }
+    buffer += `${line} `;
+  });
+
+  splitOutsideQuotes(buffer, ".")
+    .map((chunk) => chunk.trim())
+    .filter(Boolean)
+    .forEach((statement) => {
+      const segments = splitOutsideQuotes(statement, ";").map((segment) => segment.trim()).filter(Boolean);
+      let subject = "";
+      segments.forEach((segment, index) => {
+        const tokens = tokenizeStatement(segment);
+        if (!tokens.length) {
+          return;
+        }
+        let predicateIndex = 1;
+        if (index === 0) {
+          subject = tokens[0];
+        } else {
+          predicateIndex = 0;
+        }
+        const predicate = tokens[predicateIndex] === "a" ? "rdf:type" : tokens[predicateIndex];
+        const objectTokens = tokens.slice(predicateIndex + 1).join(" ");
+        splitOutsideQuotes(objectTokens, ",")
+          .map((value) => value.trim())
+          .filter(Boolean)
+          .forEach((objectToken) => {
+            triples.push({
+              subject,
+              predicate,
+              object: parseObjectToken(objectToken),
+            });
+          });
+      });
+    });
+
+  return { prefixes, triples };
+}
+
+function truncateLabel(value, max = 24) {
+  return value.length > max ? `${value.slice(0, max - 1)}…` : value;
+}
+
+function renderGraph(parsed) {
+  const nodeMap = new Map();
+  parsed.triples.forEach((triple) => {
+    if (!nodeMap.has(triple.subject)) {
+      nodeMap.set(triple.subject, {
+        id: triple.subject,
+        label: triple.subject,
+        kind: triple.subject.startsWith("_:") ? "blank" : "iri",
+      });
+    }
+    if (!nodeMap.has(triple.object.id)) {
+      nodeMap.set(triple.object.id, triple.object);
+    }
+  });
+
+  const nodes = Array.from(nodeMap.values());
+  const subjectIds = new Set(parsed.triples.map((triple) => triple.subject));
+  const objectOnlyIds = new Set(
+    parsed.triples
+      .map((triple) => triple.object.id)
+      .filter((id) => !subjectIds.has(id))
+  );
+
+  const columns = { left: [], middle: [], right: [] };
+  nodes.forEach((node) => {
+    if (subjectIds.has(node.id) && objectOnlyIds.has(node.id)) {
+      columns.middle.push(node);
+    } else if (subjectIds.has(node.id)) {
+      columns.left.push(node);
+    } else {
+      columns.right.push(node);
+    }
+  });
+
+  const positions = new Map();
+  const xPositions = { left: 130, middle: 360, right: 610 };
+  Object.entries(columns).forEach(([column, items]) => {
+    items.forEach((node, index) => {
+      positions.set(node.id, {
+        x: xPositions[column],
+        y: 90 + index * 110,
+      });
+    });
+  });
+
+  const height = Math.max(340, ...Array.from(positions.values()).map((point) => point.y + 70));
+  const nodeSvg = nodes
+    .map((node) => {
+      const point = positions.get(node.id);
+      const fill =
+        node.kind === "literal"
+          ? "rgba(156,122,42,0.22)"
+          : node.kind === "blank"
+            ? "rgba(123,94,167,0.18)"
+            : "rgba(42,102,141,0.16)";
+      const stroke =
+        node.kind === "literal"
+          ? "rgba(156,122,42,0.65)"
+          : node.kind === "blank"
+            ? "rgba(123,94,167,0.7)"
+            : "rgba(42,102,141,0.7)";
+      return `
+        <g transform="translate(${point.x}, ${point.y})">
+          <rect x="-90" y="-26" width="180" height="52" rx="18" fill="${fill}" stroke="${stroke}" />
+          <text class="graph-node-label" text-anchor="middle" y="-2">${escapeHtml(truncateLabel(node.label, 26))}</text>
+          <text class="graph-edge-label" text-anchor="middle" y="16">${node.kind}</text>
+        </g>
+      `;
+    })
+    .join("");
+
+  const edgeSvg = parsed.triples
+    .map((triple, index) => {
+      const start = positions.get(triple.subject);
+      const end = positions.get(triple.object.id);
+      const midX = (start.x + end.x) / 2;
+      const midY = (start.y + end.y) / 2 - 18 + (index % 2) * 10;
+      return `
+        <g>
+          <path d="M ${start.x + 90} ${start.y} C ${midX} ${start.y}, ${midX} ${end.y}, ${end.x - 90} ${end.y}" fill="none" stroke="rgba(25,22,27,0.28)" stroke-width="2" marker-end="url(#arrow)" />
+          <text class="graph-edge-label" x="${midX}" y="${midY}" text-anchor="middle">${escapeHtml(truncateLabel(triple.predicate, 22))}</text>
+        </g>
+      `;
+    })
+    .join("");
+
+  graphView.innerHTML = `
+    <svg viewBox="0 0 720 ${height}" role="img" aria-label="Graph view of Turtle triples">
+      <defs>
+        <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L0,6 L8,3 z" fill="rgba(25,22,27,0.4)"></path>
+        </marker>
+      </defs>
+      ${edgeSvg}
+      ${nodeSvg}
+    </svg>
+  `;
+
+  const literalCount = nodes.filter((node) => node.kind === "literal").length;
+  const blankCount = nodes.filter((node) => node.kind === "blank").length;
+  graphSummary.innerHTML = `
+    <p class="note-kicker">Graph summary</p>
+    <ul>
+      <li><strong>${parsed.triples.length}</strong> triples parsed from the editor.</li>
+      <li><strong>${nodes.length}</strong> nodes total: ${nodes.length - literalCount - blankCount} IRI nodes, ${blankCount} blank nodes, ${literalCount} literal nodes.</li>
+      <li>Literals retain visible <strong>datatype</strong> or <strong>language-tag</strong> suffixes when present.</li>
+    </ul>
+  `;
+}
+
+function renderPlayground() {
+  const source = turtleInput.value;
+  turtleHighlight.innerHTML = highlightTurtle(source);
+  turtleHighlight.scrollTop = turtleInput.scrollTop;
+  turtleHighlight.scrollLeft = turtleInput.scrollLeft;
+  renderGraph(parseTurtle(source));
+}
 
 function renderFoundations() {
   foundationGrid.innerHTML = foundations
@@ -578,6 +980,35 @@ function renderVocabularies() {
             ${item.terms.map((term) => `<code>${term}</code>`).join(" · ")}
           </p>
         </section>
+      `
+    )
+    .join("");
+}
+
+function renderKnowledgeOrganization() {
+  organizationScaleEl.innerHTML = organizationScale
+    .map(
+      (item) => `
+        <article class="organization-step" style="--step-color: ${item.color}">
+          <p class="organization-step-meta">${item.meta}</p>
+          <h3 class="organization-step-title">${item.title}</h3>
+          <p class="organization-step-copy">${item.copy}</p>
+          <p class="organization-step-example">${item.example}</p>
+        </article>
+      `
+    )
+    .join("");
+
+  organizationCardsEl.innerHTML = organizationCards
+    .map(
+      (item) => `
+        <article class="organization-card">
+          <h3 class="organization-card-title">${item.title}</h3>
+          <p class="organization-card-copy">${item.copy}</p>
+          <ul class="organization-card-list">
+            ${item.bullets.map((bullet) => `<li>${bullet}</li>`).join("")}
+          </ul>
+        </article>
       `
     )
     .join("");
@@ -858,6 +1289,7 @@ function setupRevealObserver() {
 }
 
 renderFoundations();
+renderKnowledgeOrganization();
 renderVocabularies();
 buildStandardsLegend();
 renderStandardsLegend();
@@ -865,6 +1297,9 @@ renderStandardDetail();
 populateComposerOptions(activePreset);
 renderComposer();
 renderSyntax();
+renderPlayground();
+turtleInput.scrollTop = 0;
+turtleInput.scrollLeft = 0;
 renderJsonld();
 buildQueryGrid();
 renderQueryGrid();
@@ -877,6 +1312,12 @@ renderShape();
 
 [subjectSelect, predicateSelect, objectSelect].forEach((select) => {
   select.addEventListener("change", renderComposer);
+});
+
+turtleInput.addEventListener("input", renderPlayground);
+turtleInput.addEventListener("scroll", () => {
+  turtleHighlight.scrollTop = turtleInput.scrollTop;
+  turtleHighlight.scrollLeft = turtleInput.scrollLeft;
 });
 
 document.querySelectorAll("[data-preset]").forEach((button) => {

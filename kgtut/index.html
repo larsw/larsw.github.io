@@ -26,29 +26,6 @@
           ladder from <strong>RDFS</strong> to <strong>OWL 2</strong>.
         </p>
       </div>
-
-      <div class="hero-deck">
-        <article class="hero-card stat-card">
-          <span class="stat-value">11</span>
-          <span class="stat-label">major sections in the walkthrough</span>
-        </article>
-        <article class="hero-card stat-card">
-          <span class="stat-value">3</span>
-          <span class="stat-label">interactive sandboxes for data, query, and validation</span>
-        </article>
-        <article class="hero-card stat-card">
-          <span class="stat-value">RDF*</span>
-          <span class="stat-label">statement-level metadata with RDF-star syntax</span>
-        </article>
-        <article class="hero-card example-card">
-          <p class="example-label">Anchor example</p>
-          <pre>:ada a schema:Person ;
-  schema:knows :grace .
-
-<<:ada schema:knows :grace>>
-  prov:wasDerivedFrom :interview .</pre>
-        </article>
-      </div>
     </header>
 
     <main>
@@ -63,6 +40,7 @@
             <strong>validate</strong>, and <strong>enrich</strong>. The key
             shift is to treat data as a <strong>graph</strong>, not a table.
             <sup class="ref-inline"><a href="#ref-rdf12-concepts">[1]</a></sup>
+            <sup class="ref-inline"><a href="#ref-rdf12-ntriples">[18]</a></sup>
           </p>
         </div>
 
@@ -77,7 +55,10 @@
                   <strong>labels</strong>, <strong>datatypes</strong>, and
                   <strong>relationships</strong> into one graph-shaped model.
                   RDF gives the common grammar so datasets can meet without
-                  bespoke adapters.
+                  bespoke adapters. Literals do not just hold strings: they can
+                  carry a <strong>datatype IRI</strong> such as
+                  <code>xsd:date</code> or a <strong>language tag</strong> such
+                  as <code>@en</code>.
                 </p>
               </div>
               <div class="register-grid" id="foundationGrid"></div>
@@ -96,14 +77,14 @@
 
               <div class="baseline-explainer">
                 <article class="formula-card address-card">
-                  <p class="formula-label">RDF Rule</p>
+                  <p class="formula-label">RDF triple</p>
                   <div class="address-formula">
-                    <code>subject + predicate + object = triple</code>
+                    <code>triple = subject + predicate + object</code>
                   </div>
                   <p class="formula-foot">
                     Subjects and predicates are usually IRIs. Objects can be
                     IRIs, literals, blank nodes, or embedded triples when
-                    using RDF-star.
+                    using RDF*.
                   </p>
                 </article>
 
@@ -188,6 +169,48 @@ prov:wasDerivedFrom</pre>
               </ul>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section class="panel reveal" id="knowledge-organization">
+        <div class="section-heading">
+          <h2>Taxonomies, Vocabularies, and Ontologies</h2>
+          <p>
+            These terms are related but not interchangeable. A
+            <strong>controlled taxonomy</strong> usually organizes terms into a
+            curated hierarchy, a <strong>vocabulary</strong> provides a shared
+            set of named classes and properties, and an
+            <strong>ontology</strong> adds stronger semantics and formal
+            constraints about how concepts relate. In practice, many projects
+            combine all three. <sup class="ref-inline"><a href="#ref-skos">[9]</a></sup>
+            <sup class="ref-inline"><a href="#ref-owl2-primer">[14]</a></sup>
+          </p>
+        </div>
+
+        <div class="knowledge-organization-layout">
+          <section class="content-subsection">
+            <div class="subsection-heading">
+              <p class="subsection-kicker">Infographic</p>
+              <h3>From controlled terms to formal semantics</h3>
+              <p>
+                The further right you move, the more explicitly the model tells
+                software what follows from the data.
+              </p>
+            </div>
+            <div class="organization-scale" id="organizationScale"></div>
+          </section>
+
+          <section class="content-subsection">
+            <div class="subsection-heading">
+              <p class="subsection-kicker">Comparison</p>
+              <h3>Three layers, three typical jobs</h3>
+              <p>
+                Each layer solves a different modeling problem. The cards below
+                show the practical distinction.
+              </p>
+            </div>
+            <div class="organization-card-grid" id="organizationCards"></div>
+          </section>
         </div>
       </section>
 
@@ -324,6 +347,7 @@ prov:wasDerivedFrom</pre>
             because <strong>people maintain graphs too</strong>.
             <sup class="ref-inline"><a href="#ref-turtle">[2]</a></sup>
             <sup class="ref-inline"><a href="#ref-rdf12-turtle">[6]</a></sup>
+            <sup class="ref-inline"><a href="#ref-rdf12-ntriples">[18]</a></sup>
           </p>
         </div>
 
@@ -333,6 +357,7 @@ prov:wasDerivedFrom</pre>
               <span class="toggle-label">Example set</span>
               <div class="segmented" id="syntaxExampleToggle">
                 <button class="is-active" data-value="turtle">Turtle</button>
+                <button data-value="literals">Literals</button>
                 <button data-value="star">RDF-star</button>
                 <button data-value="collections">Shapes and lists</button>
               </div>
@@ -343,6 +368,60 @@ prov:wasDerivedFrom</pre>
           <div class="toggle-note">
             <p class="note-kicker">Reading guide</p>
             <div class="reading-result" id="syntaxReading"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel reveal" id="playground">
+        <div class="section-heading">
+          <h2>Turtle Playground</h2>
+          <p>
+            Edit a small Turtle snippet and watch the graph update
+            automatically. The visualizer distinguishes <strong>IRI nodes</strong>,
+            <strong>blank nodes</strong>, and <strong>literal nodes</strong>,
+            and it preserves literal details such as <strong>datatypes</strong>
+            and <strong>language tags</strong>.
+            <sup class="ref-inline"><a href="#ref-turtle">[2]</a></sup>
+            <sup class="ref-inline"><a href="#ref-rdf12-turtle">[6]</a></sup>
+          </p>
+        </div>
+
+        <div class="playground-layout">
+          <div class="toggle-card playground-editor-card">
+            <div class="toggle-group">
+              <span class="toggle-label">Editable Turtle</span>
+            </div>
+            <div class="editor-shell">
+              <pre class="editor-highlight" id="turtleHighlight" aria-hidden="true"></pre>
+              <textarea
+                id="turtleInput"
+                class="turtle-input"
+                spellcheck="false"
+                aria-label="Editable Turtle source"
+              ># Edit this Turtle and watch the graph update.
+@prefix : &lt;https://example.org/&gt; .
+@prefix schema: &lt;https://schema.org/&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+:ada a schema:Person ;
+  schema:name "Ada Lovelace"@en ;
+  schema:birthDate "1815-12-10"^^xsd:date ;
+  schema:knows :grace ;
+  schema:worksFor _:org1 .
+
+_:org1 schema:name "Analytical Society"@en .</textarea>
+            </div>
+            <p class="field-hint">
+              Supported here: <code>@prefix</code>, prefixed names, IRIs,
+              <code>a</code>, blank nodes, literals, datatype IRIs, language
+              tags, semicolons, and comma-separated object lists.
+            </p>
+          </div>
+
+          <div class="toggle-note playground-graph-card">
+            <p class="note-kicker">Graph View</p>
+            <div class="playground-graph" id="graphView"></div>
+            <div class="reading-result" id="graphSummary"></div>
           </div>
         </div>
       </section>
@@ -521,20 +600,15 @@ prov:wasDerivedFrom</pre>
           <li id="ref-foaf"><span class="ref-number">[15]</span> <a href="http://xmlns.com/foaf/spec/" target="_blank" rel="noreferrer">FOAF Vocabulary Specification</a></li>
           <li id="ref-qudt"><span class="ref-number">[16]</span> <a href="https://qudt.org/" target="_blank" rel="noreferrer">QUDT</a></li>
           <li id="ref-sosa-ssn"><span class="ref-number">[17]</span> <a href="https://www.w3.org/TR/vocab-ssn/" target="_blank" rel="noreferrer">Semantic Sensor Network Ontology</a></li>
+          <li id="ref-rdf12-ntriples"><span class="ref-number">[18]</span> <a href="https://www.w3.org/TR/rdf12-n-triples/" target="_blank" rel="noreferrer">RDF 1.2 N-Triples</a></li>
+          <li id="ref-lod-cloud"><span class="ref-number">[19]</span> <a href="https://lod-cloud.net/" target="_blank" rel="noreferrer">Linked Open Data Cloud</a></li>
         </ol>
       </section>
     </main>
 
     <footer class="footer reveal">
       <p>
-        This page is a tutorial prototype, not a normative specification. It is
-        designed to make the stack legible: RDF, RDF-star, Turtle, SPARQL,
-        RDFS, OWL 2, and SHACL.
-      </p>
-      <p>
-        Visual language adapted from the local inspiration prototype in
-        <code>inspiration/</code>, with new content and interactions for
-        knowledge graphs.
+        &copy; 2024 <a href="https://github.com/larsw" rel="noopener noreferrer" target="_blank">@larsw</a>. This tutorial is licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">Creative Commons Attribution 4.0</a>.
       </p>
     </footer>
 

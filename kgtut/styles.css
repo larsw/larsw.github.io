@@ -90,9 +90,15 @@ textarea {
 
 .hero {
   display: grid;
-  gap: 2rem;
-  padding: 3rem;
+  gap: 1rem;
+  padding: 3.25rem 3rem 2.5rem;
   margin-top: 1.5rem;
+}
+
+.hero-copy {
+  display: grid;
+  gap: 1rem;
+  max-width: 62rem;
 }
 
 .panel,
@@ -124,6 +130,7 @@ h3 {
 }
 
 h1 {
+  margin-bottom: 0.35rem;
   font-size: clamp(3.1rem, 8vw, 6.6rem);
 }
 
@@ -172,12 +179,6 @@ dd strong,
   font-weight: 700;
 }
 
-.hero-deck {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-}
-
 .hero-card,
 .detail-card,
 .formula-card,
@@ -192,36 +193,6 @@ dd strong,
   background: var(--paper-strong);
 }
 
-.stat-card,
-.example-card {
-  min-height: 12rem;
-  padding: 1.4rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.stat-value {
-  font-size: clamp(2.6rem, 5vw, 4rem);
-  line-height: 1;
-  font-weight: 700;
-}
-
-.stat-label,
-.example-label {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: var(--muted);
-}
-
-.example-card pre {
-  margin: 0;
-  font-size: 0.96rem;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-
 .section-heading,
 .subsection-heading {
   display: grid;
@@ -233,8 +204,10 @@ dd strong,
 }
 
 .baseline-layout,
+.knowledge-organization-layout,
 .atlas-layout,
 .decoder-layout,
+.playground-layout,
 .toggle-layout,
 .matrix-layout,
 .alu-layout {
@@ -246,12 +219,20 @@ dd strong,
   grid-template-columns: minmax(0, 1.8fr) minmax(300px, 0.85fr);
 }
 
+.knowledge-organization-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+
 .atlas-layout {
   grid-template-columns: minmax(0, 2.1fr) minmax(290px, 0.82fr);
 }
 
 .decoder-layout {
   grid-template-columns: minmax(280px, 0.8fr) 1.2fr;
+}
+
+.playground-layout {
+  grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.9fr);
 }
 
 .toggle-layout,
@@ -286,6 +267,7 @@ dd strong,
 .register-grid,
 .flag-grid,
 .vocabulary-grid,
+.organization-card-grid,
 .query-grid {
   display: grid;
   gap: 1rem;
@@ -302,6 +284,10 @@ dd strong,
 
 .vocabulary-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.organization-card-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .foundation-card,
@@ -323,6 +309,72 @@ dd strong,
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.72);
+}
+
+.organization-scale {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.organization-step {
+  position: relative;
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem 1rem 1rem 1.2rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--line);
+}
+
+.organization-step::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  border-radius: 18px 0 0 18px;
+  background: var(--step-color, rgba(25,22,27,0.2));
+}
+
+.organization-step-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.organization-step-meta {
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.organization-step-copy,
+.organization-step-example,
+.organization-card-copy,
+.organization-card-list {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+.organization-card {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.organization-card-title {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.organization-card-list {
+  padding-left: 1rem;
 }
 
 .vocabulary-meta {
@@ -625,6 +677,92 @@ dd strong,
   white-space: pre-wrap;
 }
 
+.playground-editor-card,
+.playground-graph-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.editor-shell {
+  position: relative;
+  min-height: 29rem;
+  border: 1px solid rgba(25, 22, 27, 0.08);
+  border-radius: var(--radius-sm);
+  background: rgba(25, 22, 27, 0.06);
+  overflow: hidden;
+}
+
+.editor-highlight,
+.turtle-input {
+  margin: 0;
+  padding: 1rem;
+  min-height: 29rem;
+  width: 100%;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  tab-size: 2;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.editor-highlight {
+  pointer-events: none;
+  color: var(--ink);
+}
+
+.turtle-input {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--ink);
+  resize: vertical;
+}
+
+.turtle-input:focus {
+  outline: 2px solid rgba(47, 142, 138, 0.24);
+  outline-offset: -2px;
+}
+
+.turtle-input::selection {
+  background: rgba(42, 102, 141, 0.18);
+}
+
+.token-prefix { color: #8c4a2f; }
+.token-iri { color: #2a668d; }
+.token-pname { color: #2f8e8a; }
+.token-keyword { color: #9e5d94; font-weight: 700; }
+.token-string { color: #6f5a1f; }
+.token-lang { color: #8c4a2f; font-weight: 700; }
+.token-datatype { color: #537943; font-weight: 700; }
+.token-bnode { color: #7b4f96; }
+.token-comment { color: #857d86; font-style: italic; }
+.token-punct { color: #5d5660; }
+
+.playground-graph {
+  min-height: 29rem;
+  border-radius: var(--radius-sm);
+  background: rgba(25, 22, 27, 0.05);
+  overflow: auto;
+}
+
+.playground-graph svg {
+  display: block;
+  width: 100%;
+  min-width: 38rem;
+}
+
+.graph-node-label {
+  font-size: 12px;
+  fill: var(--ink);
+}
+
+.graph-edge-label {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
 .query-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -722,13 +860,14 @@ dd strong,
 
 @media (max-width: 980px) {
   .hero {
-    padding: 2rem;
+    padding: 2.25rem 2rem 2rem;
   }
 
-  .hero-deck,
   .baseline-layout,
+  .knowledge-organization-layout,
   .atlas-layout,
   .decoder-layout,
+  .playground-layout,
   .toggle-layout,
   .matrix-layout,
   .alu-layout,
@@ -737,6 +876,7 @@ dd strong,
   .flag-grid,
   .register-grid,
   .vocabulary-grid,
+  .organization-card-grid,
   .query-grid,
   .operator-strip {
     grid-template-columns: 1fr;
@@ -761,12 +901,15 @@ dd strong,
     padding: 1.25rem;
   }
 
-  .hero-deck,
   .flag-grid,
   .register-grid,
   .query-grid,
   .operator-strip {
     grid-template-columns: 1fr;
+  }
+
+  .playground-graph svg {
+    min-width: 28rem;
   }
 
   .formula-line {
