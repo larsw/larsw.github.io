@@ -649,175 +649,138 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;");
 }
 
-function highlightTurtle(source) {
-  return source
-    .split("\n")
-    .map((line) => {
-      const commentIndex = line.indexOf("#");
-      const codePart = commentIndex >= 0 ? line.slice(0, commentIndex) : line;
-      const commentPart = commentIndex >= 0 ? line.slice(commentIndex) : "";
+const turtleTokenPatterns = [
+  ["space", /\s+/y],
+  ["comment", /#[^\n]*/y],
+  ["iri", /<[^<>"{}|^`\\\s]*>/y],
+  ["string", /"(?:[^"\\\n]|\\.)*"/y],
+  ["prefix", /@(?:prefix|base)\b/y],
+  ["lang", /@[A-Za-z]+(?:-[A-Za-z0-9]+)*/y],
+  ["caret", /\^\^/y],
+  ["bnode", /_:\w[\w-]*/y],
+  ["pname", /(?:[A-Za-z][\w-]*)?:[\w-]*(?:\.+[\w-]+)*/y],
+  ["number", /[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/y],
+  ["boolean", /(?:true|false)\b/y],
+  ["keyword", /a(?![\w-])/y],
+  ["punct", /[.;,]/y],
+  ["unknown", /[\w-]+|[^]/y],
+];
 
-      let html = escapeHtml(codePart);
-      html = html.replace(/(@prefix|@base)\b/g, '<span class="token-prefix">$1</span>');
-      html = html.replace(/\^\^([A-Za-z][\w-]*:[\w-]+|&lt;[^&]+&gt;)/g, '^^<span class="token-datatype">$1</span>');
-      html = html.replace(/"([^"\\]|\\.)*"@[A-Za-z-]+/g, (match) => {
-        const splitAt = match.lastIndexOf("@");
-        return `<span class="token-string">${match.slice(0, splitAt)}</span><span class="token-lang">${match.slice(splitAt)}</span>`;
-      });
-      html = html.replace(/"([^"\\]|\\.)*"/g, '<span class="token-string">$&</span>');
-      html = html.replace(/&lt;[^&]+&gt;/g, '<span class="token-iri">$&</span>');
-      html = html.replace(/\b[a-z][\w-]*:[\w-]+\b/g, '<span class="token-pname">$&</span>');
-      html = html.replace(/\b_:[A-Za-z][\w-]*\b/g, '<span class="token-bnode">$&</span>');
-      html = html.replace(/\ba\b/g, '<span class="token-keyword">a</span>');
-      html = html.replace(/([.;,])/g, '<span class="token-punct">$1</span>');
-
-      if (commentPart) {
-        html += `<span class="token-comment">${escapeHtml(commentPart)}</span>`;
-      }
-
-      return html;
-    })
-    .join("\n");
-}
-
-function splitOutsideQuotes(value, delimiter) {
-  const parts = [];
-  let current = "";
-  let inString = false;
-
-  for (let index = 0; index < value.length; index += 1) {
-    const char = value[index];
-    const previous = value[index - 1];
-    if (char === '"' && previous !== "\\") {
-      inString = !inString;
-    }
-    if (char === delimiter && !inString) {
-      parts.push(current);
-      current = "";
-      continue;
-    }
-    current += char;
-  }
-
-  if (current) {
-    parts.push(current);
-  }
-
-  return parts;
-}
-
-function tokenizeStatement(value) {
+// Shared by the highlighter and the parser so both read the source the same way.
+function tokenizeTurtle(source) {
   const tokens = [];
-  let current = "";
-  let inString = false;
+  let position = 0;
 
-  for (let index = 0; index < value.length; index += 1) {
-    const char = value[index];
-    const previous = value[index - 1];
-    if (char === '"' && previous !== "\\") {
-      inString = !inString;
-      current += char;
-      continue;
-    }
-    if (!inString && /\s/.test(char)) {
-      if (current) {
-        tokens.push(current);
-        current = "";
+  while (position < source.length) {
+    for (const [type, pattern] of turtleTokenPatterns) {
+      pattern.lastIndex = position;
+      const match = pattern.exec(source);
+      if (match) {
+        tokens.push({ type, text: match[0] });
+        position = pattern.lastIndex;
+        break;
       }
-      continue;
     }
-    current += char;
-  }
-
-  if (current) {
-    tokens.push(current);
   }
 
   return tokens;
 }
 
-function parseObjectToken(token) {
-  const literalMatch = token.match(/^"((?:[^"\\]|\\.)*)"(@[A-Za-z-]+|\^\^[^\s]+)?$/);
-  if (literalMatch) {
-    return {
-      id: `lit:${token}`,
-      label: `"${literalMatch[1]}"${literalMatch[2] || ""}`,
-      kind: "literal",
-      datatype: literalMatch[2]?.startsWith("^^") ? literalMatch[2].slice(2) : "",
-      language: literalMatch[2]?.startsWith("@") ? literalMatch[2].slice(1) : "",
-    };
-  }
+function highlightTurtle(source) {
+  const plainTypes = new Set(["space", "caret", "number", "boolean", "unknown"]);
+  let previousType = "";
 
-  if (/^(true|false|-?\d+(?:\.\d+)?)$/.test(token)) {
-    return {
-      id: `lit:${token}`,
-      label: token,
-      kind: "literal",
-      datatype: /true|false/.test(token) ? "xsd:boolean" : "xsd:decimal",
-      language: "",
-    };
-  }
+  return tokenizeTurtle(source)
+    .map(({ type, text }) => {
+      const tokenClass = previousType === "caret" && (type === "iri" || type === "pname") ? "datatype" : type;
+      previousType = type;
+      const html = escapeHtml(text);
+      return plainTypes.has(type) ? html : `<span class="token-${tokenClass}">${html}</span>`;
+    })
+    .join("");
+}
 
-  if (token.startsWith("_:")) {
-    return { id: token, label: token, kind: "blank" };
-  }
+function splitTokens(tokens, delimiter) {
+  const parts = [[]];
+  tokens.forEach((token) => {
+    if (token.type === "punct" && token.text === delimiter) {
+      parts.push([]);
+    } else {
+      parts[parts.length - 1].push(token);
+    }
+  });
+  return parts.filter((part) => part.length);
+}
 
-  return { id: token, label: token, kind: "iri" };
+function parseObjectTokens(tokens) {
+  const [first] = tokens;
+  const text = tokens.map((token) => token.text).join("");
+  const literal = (datatype, language = "") => ({
+    id: `lit:${text}`,
+    label: text,
+    kind: "literal",
+    datatype,
+    language,
+  });
+  const shape = tokens.map((token) => token.type).join(" ");
+
+  switch (shape) {
+    case "string":
+      return literal("");
+    case "string lang":
+      return literal("", tokens[1].text.slice(1));
+    case "string caret iri":
+    case "string caret pname":
+      return literal(tokens[2].text);
+    case "boolean":
+      return literal("xsd:boolean");
+    case "number":
+      return literal(/e/i.test(text) ? "xsd:double" : text.includes(".") ? "xsd:decimal" : "xsd:integer");
+    case "bnode":
+      return { id: first.text, label: first.text, kind: "blank" };
+    case "iri":
+    case "pname":
+      return { id: first.text, label: first.text, kind: "iri" };
+    default:
+      return null;
+  }
 }
 
 function parseTurtle(source) {
   const prefixes = {};
   const triples = [];
-  const lines = source
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .split("\n")
-    .map((line) => line.replace(/#.*/, "").trim())
-    .filter(Boolean);
+  const tokens = tokenizeTurtle(source).filter(({ type }) => type !== "space" && type !== "comment");
 
-  let buffer = "";
-  lines.forEach((line) => {
-    if (line.startsWith("@prefix")) {
-      const match = line.match(/^@prefix\s+([A-Za-z][\w-]*):\s+<([^>]+)>\s*\.$/);
-      if (match) {
-        prefixes[match[1]] = match[2];
+  splitTokens(tokens, ".").forEach((statement) => {
+    if (statement[0].type === "prefix") {
+      const [directive, name, iri] = statement;
+      if (directive.text === "@prefix" && name?.type === "pname" && iri?.type === "iri") {
+        prefixes[name.text.slice(0, -1)] = iri.text.slice(1, -1);
       }
       return;
     }
-    buffer += `${line} `;
-  });
 
-  splitOutsideQuotes(buffer, ".")
-    .map((chunk) => chunk.trim())
-    .filter(Boolean)
-    .forEach((statement) => {
-      const segments = splitOutsideQuotes(statement, ";").map((segment) => segment.trim()).filter(Boolean);
-      let subject = "";
-      segments.forEach((segment, index) => {
-        const tokens = tokenizeStatement(segment);
-        if (!tokens.length) {
-          return;
-        }
-        let predicateIndex = 1;
-        if (index === 0) {
-          subject = tokens[0];
-        } else {
-          predicateIndex = 0;
-        }
-        const predicate = tokens[predicateIndex] === "a" ? "rdf:type" : tokens[predicateIndex];
-        const objectTokens = tokens.slice(predicateIndex + 1).join(" ");
-        splitOutsideQuotes(objectTokens, ",")
-          .map((value) => value.trim())
-          .filter(Boolean)
-          .forEach((objectToken) => {
-            triples.push({
-              subject,
-              predicate,
-              object: parseObjectToken(objectToken),
-            });
+    const [subject, ...rest] = statement;
+    if (!["iri", "pname", "bnode"].includes(subject.type)) {
+      return;
+    }
+
+    splitTokens(rest, ";").forEach(([predicate, ...objectTokens]) => {
+      if (!["iri", "pname", "keyword"].includes(predicate.type)) {
+        return;
+      }
+      splitTokens(objectTokens, ",").forEach((part) => {
+        const object = parseObjectTokens(part);
+        if (object) {
+          triples.push({
+            subject: subject.text,
+            predicate: predicate.type === "keyword" ? "rdf:type" : predicate.text,
+            object,
           });
+        }
       });
     });
+  });
 
   return { prefixes, triples };
 }
