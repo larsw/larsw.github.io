@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SurrealQuads assembler vocabulary</title>
+    <link rel="alternate" type="text/turtle" href="/surrealquads/surrealquads.ttl" />
+    <style>
+      body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 45rem; margin: 2rem auto; padding: 0 1rem; }
+      pre { overflow-x: auto; padding: 1rem; border: 1px solid #8886; }
+      dt { font-family: monospace; font-weight: bold; margin-top: 1rem; }
+      :target { background: #fd06; }
+    </style>
+  </head>
+  <body>
+    <h1>SurrealQuads assembler vocabulary</h1>
+    <p>
+      Terms that describe a <a href="https://github.com/larsw/SurrealQuads">SurrealQuads</a> dataset, which is an
+      Apache Jena dataset stored in SurrealKV, in a Jena assembler or Fuseki configuration file.
+    </p>
+    <p>Namespace: <code>https://larsw.xyz/surrealquads#</code></p>
+    <p>As RDF: <a href="/surrealquads/surrealquads.ttl">surrealquads.ttl</a> (Turtle)</p>
+
+    <h2>Terms</h2>
+    <dl>
+      <dt id="Dataset">surrealquads:Dataset</dt>
+      <dd>Class. An RDF dataset stored in SurrealKV. Its description has exactly one <code>surrealquads:location</code>.</dd>
+      <dt id="location">surrealquads:location</dt>
+      <dd>Property, a string. The directory of the database, which is created if it does not exist, or
+        <code>"--mem--"</code> for a dataset held in memory.</dd>
+      <dt id="unionDefaultGraph">surrealquads:unionDefaultGraph</dt>
+      <dd>Property, a boolean. Whether the default graph of a query is the union of the named graphs. Optional; false if it is
+        not given.</dd>
+    </dl>
+
+    <h2>Example</h2>
+    <pre>PREFIX surrealquads: &lt;https://larsw.xyz/surrealquads#&gt;
+
+&lt;#dataset&gt; a surrealquads:Dataset ;
+    surrealquads:location "/path/to/DB" ;
+    surrealquads:unionDefaultGraph true .</pre>
+  </body>
+</html>

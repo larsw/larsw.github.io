@@ -1,0 +1,37 @@
+PREFIX surrealquads: <https://larsw.xyz/surrealquads#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX ja:      <http://jena.hpl.hp.com/2005/11/Assembler#>
+PREFIX owl:     <http://www.w3.org/2002/07/owl#>
+PREFIX rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:    <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX vann:    <http://purl.org/vocab/vann/>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+<https://larsw.xyz/surrealquads#> a owl:Ontology ;
+    dcterms:title "SurrealQuads assembler vocabulary"@en ;
+    dcterms:description "Terms that describe a SurrealQuads dataset, which is an Apache Jena dataset stored in SurrealKV, in a Jena assembler or Fuseki configuration file."@en ;
+    dcterms:created "2027-01-01"^^xsd:date ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
+    vann:preferredNamespacePrefix "surrealquads" ;
+    vann:preferredNamespaceUri "https://larsw.xyz/surrealquads#" ;
+    rdfs:seeAlso <https://github.com/larsw/SurrealQuads> .
+
+surrealquads:Dataset a rdfs:Class , owl:Class ;
+    rdfs:subClassOf ja:RDFDataset ;
+    rdfs:label "Dataset"@en ;
+    rdfs:comment "An RDF dataset stored in SurrealKV. Its description has exactly one surrealquads:location."@en ;
+    rdfs:isDefinedBy <https://larsw.xyz/surrealquads#> .
+
+surrealquads:location a rdf:Property , owl:DatatypeProperty ;
+    rdfs:domain surrealquads:Dataset ;
+    rdfs:range xsd:string ;
+    rdfs:label "location"@en ;
+    rdfs:comment "The directory of the database, which is created if it does not exist, or \"--mem--\" for a dataset held in memory."@en ;
+    rdfs:isDefinedBy <https://larsw.xyz/surrealquads#> .
+
+surrealquads:unionDefaultGraph a rdf:Property , owl:DatatypeProperty ;
+    rdfs:domain surrealquads:Dataset ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "union default graph"@en ;
+    rdfs:comment "Whether the default graph of a query is the union of the named graphs. Optional; false if it is not given."@en ;
+    rdfs:isDefinedBy <https://larsw.xyz/surrealquads#> .
